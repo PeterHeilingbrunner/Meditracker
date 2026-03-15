@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Meine Apotheke" />
+  <meta name="theme-color" content="#1c3d2e" />
+  <title>Meine Apotheke</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green-dark: #1c3d2e;
+      --green-mid: #2d5c44;
+      --green-light: #7ec8a0;
+      --green-pale: #d1fae5;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --warn-badge: #fcd34d;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --bg: #f8f7f4;
+      --card: #ffffff;
+      --border: #f0ede8;
+      --border2: #e5e2dd;
+      --text: #1a1a1a;
+      --muted: #888;
+      --faint: #aaa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+    }
+
+    /* HEADER */
+    .header {
+      background: var(--green-dark);
+      padding: env(safe-area-inset-top, 16px) 20px 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 16px 0 16px;
+    }
+    .header-label {
+      color: var(--green-light);
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .header-title {
+      color: #fff;
+      font-size: 26px;
+      font-weight: 400;
+      letter-spacing: -0.5px;
+      margin-top: 3px;
+    }
+    .btn-primary {
+      background: var(--green-light);
+      border: none;
+      border-radius: 99px;
+      padding: 9px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f2d1e;
+      cursor: pointer;
+      font-family: 'DM Mono', monospace;
+      white-space: nowrap;
+    }
+    .btn-back {
+      background: transparent;
+      border: 1px solid rgba(126,200,160,0.3);
+      border-radius: 99px;
+      padding: 8px 16px;
+      font-size: 13px;
+      color: var(--green-light);
+      cursor: pointer;
+      font-family: 'DM Mono', monospace;
+    }
+    .warn-bar {
+      background: var(--warn-bg);
+      border-radius: 8px 8px 0 0;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: var(--warn-text);
+      font-weight: 700;
+      display: inline-block;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* MAIN */
+    .main {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 20px 16px calc(env(safe-area-inset-bottom, 16px) + 20px);
+    }
+
+    /* EMPTY STATE */
+    .empty {
+      text-align: center;
+      padding: 70px 20px;
+      color: var(--faint);
+    }
+    .empty-icon { font-size: 52px; margin-bottom: 14px; }
+    .empty-title { font-size: 17px; margin-bottom: 6px; color: var(--muted); }
+    .empty-sub { font-size: 13px; font-family: 'DM Mono', monospace; }
+
+    /* CARD */
+    .med-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+      -webkit-user-select: none;
+    }
+    .med-card:active { transform: scale(0.985); box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+    .med-card.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+    .med-card.danger {
+      background: var(--danger-bg);
+      border-color: #fca5a5;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .med-name { font-weight: 700; font-size: 17px; }
+    .med-dose { font-size: 12px; color: var(--muted); margin-top: 3px; font-family: 'DM Mono', monospace; }
+    .badge {
+      border-radius: 99px;
+      padding: 3px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'DM Mono', monospace;
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+    }
+    .badge-ok { background: var(--green-pale); color: #065f46; }
+    .badge-warn { background: #fef3c7; color: var(--warn-text); }
+    .badge-empty { background: var(--danger-bg); color: var(--danger-text); }
+
+    /* PROGRESS */
+    .progress-bg {
+      background: var(--border);
+      border-radius: 99px;
+      height: 6px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* CARD BOTTOM */
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stock-label { font-size: 13px; color: #555; }
+    .stock-num { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .adj-btns { display: flex; gap: 7px; }
+    .adj-btn {
+      width: 32px; height: 32px;
+      border-radius: 99px;
+      border: 1px solid var(--border2);
+      background: var(--bg);
+      font-size: 17px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text);
+      transition: background 0.12s;
+    }
+    .adj-btn:active { background: var(--border2); }
+
+    /* NOTES */
+    .med-notes {
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* FORM */
+    .form-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+    }
+    .form-title { font-weight: 400; font-size: 22px; margin-bottom: 22px; }
+    .field { margin-bottom: 18px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--border2);
+      font-size: 16px;
+      font-family: 'Lora', Georgia, serif;
+      background: #fafaf8;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+      -webkit-appearance: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--green-light);
+    }
+    .field textarea { resize: none; }
+    .btn-save {
+      width: 100%;
+      background: var(--green-dark);
+      color: var(--green-light);
+      border: none;
+      border-radius: 13px;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 0.5px;
+    }
+    .btn-delete {
+      width: 100%;
+      background: transparent;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      border-radius: 13px;
+      padding: 13px;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 11px 24px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 999;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+      white-space: nowrap;
+      font-family: 'DM Mono', monospace;
+      animation: fadeInOut 2.8s ease forwards;
+    }
+    .toast-ok { background: var(--green-pale); color: #065f46; }
+    .toast-err { background: var(--danger-bg); color: var(--danger-text); }
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translateX(-50%) translateY(-8px); }
+      12% { opacity: 1; transform: translateX(-50%) translateY(0); }
+      75% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+const STORAGE_KEY = 'medikamente_v2';
+const WARNING_DAYS = 14;
+
+// ── State ──────────────────────────────────────────────────────────────
+let state = {
+  view: 'overview', // overview | add | edit
+  editId: null,
+  meds: loadMeds(),
+  form: emptyForm(),
+};
+
+function loadMeds() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; }
+}
+function saveMeds() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.meds)); } catch {}
+}
+function emptyForm() {
+  return { name: '', tablets: '', dailyDose: '', unit: 'Tabletten', notes: '' };
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────
+function daysLeft(tablets, dailyDose) {
+  const t = Number(tablets), d = Number(dailyDose);
+  if (!d || d <= 0) return null;
+  return Math.floor(t / d);
+}
+
+function badgeHTML(days) {
+  if (days === null) return '';
+  if (days <= 0) return `<span class="badge badge-empty">Aufgebraucht</span>`;
+  if (days <= WARNING_DAYS) return `<span class="badge badge-warn">⚠ Rezept nötig</span>`;
+  return `<span class="badge badge-ok">${days} Tage</span>`;
+}
+
+function barColor(days) {
+  if (days === null) return '#7ec8a0';
+  if (days <= 0) return '#fca5a5';
+  if (days <= WARNING_DAYS) return '#fcd34d';
+  return '#7ec8a0';
+}
+
+function sortedMeds() {
+  return [...state.meds].sort((a, b) => {
+    const da = daysLeft(a.tablets, a.dailyDose);
+    const db = daysLeft(b.tablets, b.dailyDose);
+    if (da === null && db === null) return 0;
+    if (da === null) return 1;
+    if (db === null) return -1;
+    return da - db;
+  });
+}
+
+// ── Render ─────────────────────────────────────────────────────────────
+function render() {
+  const app = document.getElementById('app');
+  const warnings = state.meds.filter(m => {
+    const d = daysLeft(m.tablets, m.dailyDose);
+    return d !== null && d <= WARNING_DAYS;
+  });
+
+  const isForm = state.view === 'add' || state.view === 'edit';
+
+  app.innerHTML = `
+    <!-- HEADER -->
+    <div class="header">
+      <div class="header-inner">
+        <div class="header-row">
+          <div>
+            <div class="header-label">Meine Apotheke</div>
+            <h1 class="header-title">Vorrat</h1>
+          </div>
+          ${!isForm
+            ? `<button class="btn-primary" onclick="openAdd()">+ Neu</button>`
+            : `<button class="btn-back" onclick="setView('overview')">← Zurück</button>`
+          }
+        </div>
+        ${!isForm && warnings.length > 0
+          ? `<div class="warn-bar">⚠ ${warnings.length} Rezept${warnings.length > 1 ? 'e' : ''} nötig</div>`
+          : ''
+        }
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+      ${state.view === 'overview' ? renderOverview() : renderForm()}
+    </div>
+  `;
+}
+
+function renderOverview() {
+  const meds = sortedMeds();
+  if (meds.length === 0) {
+    return `<div class="empty">
+      <div class="empty-icon">💊</div>
+      <div class="empty-title">Noch keine Medikamente</div>
+      <div class="empty-sub">Tippe auf „+ Neu" um zu beginnen</div>
+    </div>`;
+  }
+  return meds.map(med => {
+    const days = daysLeft(med.tablets, med.dailyDose);
+    const pct = days === null ? 100 : Math.min(100, Math.round((days / 30) * 100));
+    const cardClass = days === null ? '' : days <= 0 ? ' danger' : days <= WARNING_DAYS ? ' warn' : '';
+    return `
+      <div class="med-card${cardClass}" onclick="openEdit(${med.id})">
+        <div class="card-top">
+          <div>
+            <div class="med-name">${escHtml(med.name)}</div>
+            <div class="med-dose">${escHtml(String(med.dailyDose))} ${escHtml(med.unit)}/Tag</div>
+          </div>
+          ${badgeHTML(days)}
+        </div>
+        <div class="progress-bg">
+          <div class="progress-fill" style="width:${pct}%;background:${barColor(days)}"></div>
+        </div>
+        <div class="card-bottom">
+          <div class="stock-label">
+            <span class="stock-num">${med.tablets}</span> ${escHtml(med.unit)} übrig
+          </div>
+          <div class="adj-btns" onclick="event.stopPropagation()">
+            <button class="adj-btn" onclick="adjust(${med.id}, -1)">−</button>
+            <button class="adj-btn" onclick="adjust(${med.id}, 1)">+</button>
+          </div>
+        </div>
+        ${med.notes ? `<div class="med-notes">${escHtml(med.notes)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderForm() {
+  const f = state.form;
+  const isEdit = state.view === 'edit';
+  const units = ['Tabletten','Kapseln','Tropfen','Sprühstöße','ml','Einheiten'];
+  return `
+    <div class="form-card">
+      <h2 class="form-title">${isEdit ? 'Bearbeiten' : 'Neu hinzufügen'}</h2>
+      <div class="field">
+        <label>Name *</label>
+        <input id="f-name" type="text" placeholder="z.B. Metformin 500mg" value="${escAttr(f.name)}" oninput="updateForm('name',this.value)" />
+      </div>
+      <div class="field">
+        <label>Aktueller Vorrat *</label>
+        <input id="f-tablets" type="number" min="0" placeholder="z.B. 60" value="${escAttr(f.tablets)}" oninput="updateForm('tablets',this.value)" />
+      </div>
+      <div class="field">
+        <label>Tagesdosis (Stück) *</label>
+        <input id="f-dose" type="number" min="0.5" step="0.5" placeholder="z.B. 2" value="${escAttr(f.dailyDose)}" oninput="updateForm('dailyDose',this.value)" />
+      </div>
+      <div class="field">
+        <label>Einheit</label>
+        <select onchange="updateForm('unit',this.value)">
+          ${units.map(u => `<option${u === f.unit ? ' selected' : ''}>${u}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label>Notiz (optional)</label>
+        <textarea rows="2" placeholder="z.B. morgens zum Frühstück" oninput="updateForm('notes',this.value)">${escHtml(f.notes)}</textarea>
+      </div>
+      <button class="btn-save" onclick="saveMed()">Speichern</button>
+      ${isEdit ? `<button class="btn-delete" onclick="deleteMed()">Medikament löschen</button>` : ''}
+    </div>
+  `;
+}
+
+// ── Actions ────────────────────────────────────────────────────────────
+function setView(v) { state.view = v; render(); }
+
+function openAdd() {
+  state.form = emptyForm();
+  state.editId = null;
+  state.view = 'add';
+  render();
+}
+
+function openEdit(id) {
+  const med = state.meds.find(m => m.id === id);
+  if (!med) return;
+  state.form = { name: med.name, tablets: String(med.tablets), dailyDose: String(med.dailyDose), unit: med.unit || 'Tabletten', notes: med.notes || '' };
+  state.editId = id;
+  state.view = 'edit';
+  render();
+}
+
+function updateForm(key, val) { state.form[key] = val; }
+
+function saveMed() {
+  const f = state.form;
+  if (!f.name.trim() || !f.tablets || !f.dailyDose) {
+    showToast('Bitte alle Pflichtfelder ausfüllen.', 'err'); return;
+  }
+  if (state.view === 'edit') {
+    state.meds = state.meds.map(m => m.id === state.editId
+      ? { ...m, name: f.name.trim(), tablets: Number(f.tablets), dailyDose: Number(f.dailyDose), unit: f.unit, notes: f.notes }
+      : m
+    );
+    showToast('Gespeichert ✓');
+  } else {
+    state.meds.push({ id: Date.now(), name: f.name.trim(), tablets: Number(f.tablets), dailyDose: Number(f.dailyDose), unit: f.unit, notes: f.notes });
+    showToast('Hinzugefügt ✓');
+  }
+  saveMeds();
+  state.view = 'overview';
+  render();
+}
+
+function deleteMed() {
+  if (!confirm('Dieses Medikament wirklich löschen?')) return;
+  state.meds = state.meds.filter(m => m.id !== state.editId);
+  saveMeds();
+  showToast('Entfernt');
+  state.view = 'overview';
+  render();
+}
+
+function adjust(id, delta) {
+  state.meds = state.meds.map(m => m.id === id ? { ...m, tablets: Math.max(0, m.tablets + delta) } : m);
+  saveMeds();
+  render();
+}
+
+// ── Toast ──────────────────────────────────────────────────────────────
+function showToast(msg, type = 'ok') {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2900);
+}
+
+// ── Utils ──────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(s) { return escHtml(s); }
+
+// ── Boot ───────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
